@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WWASD?</title>
+<meta name="description" content="Custody sergeant quick reference">
+<meta name="theme-color" content="#1c3a2a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WWASD?">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="splash" hidden>
+  <div class="splash-inner">
+    <img src="icons/sgt.jpg" alt="">
+    <h1>What Would Al Stogden Do?</h1>
+    <p id="splash-rule"></p>
+    <span class="splash-tap">Tap to continue</span>
+  </div>
+</div>
+
+<header class="top">
+  <a href="#/" class="brand" aria-label="Home"><img src="icons/icon-192.png" alt=""><span>WWASD?</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search cards&hellip;" autocomplete="off" aria-label="Search">
+  </div>
+  <span id="pills" class="pills"></span>
+  <a href="#/print" class="toplink" title="Print pocket cards">&#128424;<span> Print</span></a>
+</header>
+
+<div class="layout">
+  <nav id="side" class="side" aria-label="All cards"></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="policytext.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
