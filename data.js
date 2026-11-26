@@ -13,7 +13,7 @@ const APP = {
     "Do everything, even if it’s not your direct responsibility.",
     "Say “don’t ask questions.”"
   ],
-  version: "0.2 proof of concept",
+  version: "0.4 proof of concept",
   checked: "11/25/2026",
   eformsLibrary: "http://lasdweb/sites/eForms/Documents/Forms/AllItems.aspx"
 };
@@ -38,19 +38,30 @@ const FORMS = {
   "SH-R-637": { name: "Inmate Safety Chair Security Check Log", rev: "06/2024", eforms: null, copy: null },
   "SH-J-480": { name: "WRAP Restraint/WRAP Cart Security Check Log", rev: "02/26", eforms: null, copy: null },
   "SH-J-212F": { name: "Use of Force – Medical Report", rev: "12/2025", eforms: null, copy: null },
+  "SH-J-431": { name: "Watch Commander\u2019s In-Custody Death Reporting Form", rev: "05/2022", eforms: null, copy: null },
+  "SH-J-430": { name: "CSS In-Custody Death Reporting Form \u2013 Inmate Info Sheet", rev: "", eforms: null, copy: null },
   "IAB-MNF": { name: "IAB Mandatory Notification Form", rev: "1/16/2024", eforms: null, copy: null },
   "SH-R-438": { name: "Supervisor’s Report on Use of Force", rev: "", eforms: null, copy: null },
   "SH-R-438-C1": { name: "Supervisor’s Report on Use of Force – Category 1 Short Form", rev: "", eforms: null, copy: null }
 };
 
-/* Contacts. Numbers marked verify:true came from older documents; confirm and update.
-   CFIT on-call names/numbers are NOT stored here: each device loads the facility schedule. */
+/* Contacts. Numbers from the SH-J-431 (rev. 05/2022) unless noted.
+   hours: when the main number applies. days 1=Mon..7=Sun; times are 24h "HHMM". Outside hours, "after" is used.
+   CFIT names/numbers come from cfit-roster.js (or a schedule loaded on the device). */
 const CONTACTS = [
-  { id: "cfit", unit: "CFIT on-call sergeant", phone: "", hours: "24/7 per facility on-call schedule", note: "Load the CFIT on-call schedule on this device to show today’s sergeant.", src: "CFIT rollout schedule" },
-  { id: "cfrt", unit: "CFRT lieutenant (via SIB)", phone: "(213) 229-1700", hours: "24/7", note: "W/C notifies by phone. CFRT Lt decides whether to respond.", src: "CDM 7-07/010.00" },
-  { id: "iab", unit: "IAB on-call lieutenant", phone: "", hours: "24/7", note: "Number to be added.", src: "", email: "IAB Mandatory Notification (email group)" },
-  { id: "jiu", unit: "JIU", phone: "", hours: "", note: "Email notification. Address to be added.", src: "CIS Training Bulletin (2/7/2018)" },
-  { id: "chs", unit: "Correctional Health Services (follow-up on pending diagnosis)", phone: "(213) 893-5544", hours: "", note: "", src: "SH-J-212F (rev. 12/2025)" }
+  { id: "cfit", unit: "CFIT on-call sergeant", phone: "", note: "All Category 2 and 3 force. Today\u2019s sergeant comes from the on-call roster.", src: "CFIT rollout schedule" },
+  { id: "cfrt", unit: "CFRT", phone: "(323) 526-5510", hours: { days: [1, 2, 3, 4], start: "0600", end: "1600", label: "Business hours, Mon\u2013Thu" },
+    after: { unit: "CFRT on-call Lieutenant via Department Operations Center", phone: "(213) 229-2222", label: "After hours" }, note: "W/C notifies by phone. CFRT Lt decides whether to respond.", src: "CDM 7-07/010.00; team direction" },
+  { id: "iab", unit: "IAB on-call Lieutenant", phone: "(323) 890-5300", alt: { unit: "After hours: via Sheriff\u2019s Information Bureau", phone: "(213) 229-2222" }, email: "IAB Mandatory Notification", note: "Deaths following contact with a member, and the force incidents listed in MPP 3-10/100.00.", src: "SH-J-431; MPP 5-03/180.05" },
+  { id: "homicide", unit: "Homicide Bureau", phone: "(323) 890-5500", src: "SH-J-431" },
+  { id: "sib", unit: "Sheriff\u2019s Information Bureau (SIB) / Department Operations Center", phone: "(213) 229-2222", alt: { unit: "Operations Center (second line)", phone: "(213) 229-3392" }, src: "SH-J-431" },
+  { id: "ccsb", unit: "Custody Compliance and Sustainability Bureau (CCSB)", phone: "(213) 893-6755", hours: { days: [1, 2, 3, 4, 5], start: "0600", end: "1600", label: "Office (0600\u20131600 weekdays)" },
+    after: { unit: "CCSB after hours", phone: "(213) 703-0005", label: "After hours (1600\u20130600, weekends, holidays)" }, email: "CCSB \u2013 Death Review Team (ccsbdeathrevteam@lasd.org)", src: "SH-J-431; Bulletin 2021-11" },
+  { id: "irc", unit: "IRC Watch Deputy", phone: "(213) 680-6958", src: "SH-J-431" },
+  { id: "medcmd", unit: "Sheriff\u2019s Medical Command Center (TTCF)", phone: "(213) 893-5543", alt: { unit: "Second line", phone: "(213) 893-5545" }, src: "SH-J-431" },
+  { id: "rmb", unit: "Risk Management Bureau \u2013 Civil Litigation Unit", phone: "(323) 890-5400", src: "SH-J-431" },
+  { id: "chs", unit: "Correctional Health Services (pending diagnosis follow-up)", phone: "(213) 893-5544", src: "SH-J-212F (rev. 12/2025)" },
+  { id: "jiu", unit: "JIU on-call (through SIB; ask for the JIU on-call)", phone: "(213) 229-2222", note: "Do not call JIU personnel directly. SIB has the on-call roster. Give the incident location and a callback number.", src: "CIS JIU on-call assignments (Nov 2026 \u2013 Jan 2027)" }
 ];
 
 const CATEGORIES = [
@@ -59,6 +70,7 @@ const CATEGORIES = [
   { id: "weapons", name: "Special Weapons & Less Lethal", icon: "🎯" },
   { id: "investigation", name: "Investigation", icon: "🔍" },
   { id: "reports", name: "Reports & Packages", icon: "📁" },
+  { id: "death", name: "Inmate Death", icon: "🕯️" },
   { id: "reference", name: "Reference", icon: "📘" }
 ];
 
@@ -448,13 +460,27 @@ const CARDS = [
   print: {
     front: `<h3>IAB: CALL THE IAB LT NOW <small>Lt decides if team responds</small></h3>
 <ul><li>Shot intentionally fired at a person / any shooting hitting a person</li><li>Force resulting in hospital admission</li><li>Any death following force; inmate deaths not obviously natural (murder, suicide, OD)</li><li>Skeletal fractures (except minor nose, finger, toe)</li><li>All head strikes with impact weapons</li><li>Standing kick, shod foot, to the head of a person on the ground</li><li>Knee strike causing head to strike a hard object</li><li>Striking a head against a hard fixed object</li></ul>
-<p><b>CFIT:</b> all Category 2 and 3 force &mdash; on-call sergeant.</p>
+<p><b>CFIT:</b> all Category 2 and 3 force &mdash; on-call sergeant. <b>IAB:</b> (323) 890-5300.</p>
 <p><small>No IAB form if IAB responds. No inmate interview unless the IAB Lt directs.</small></p>`,
-    back: `<h3>CFRT (W/C CALLS CFRT LT VIA SIB) &amp; JIU</h3>
+    back: `<h3>CFRT &amp; JIU <small>CFRT (323) 526-5510 &middot; after hours DOC (213) 229-2222</small></h3>
 <ul><li>Significant injury to an inmate or employee</li><li>Taser, carotid restraint, or TARP</li><li>Extraction or ERT activation with force</li><li>Staff assault involving force</li><li>Head strikes, incl. against hard/fixed objects</li><li>IAB responding (notification only); W/C discretion</li></ul>
 <p><small>Significant = more than minor redness, swelling, bruising. Pain counts only for head, neck, spine, or possible internal injury.</small></p>
-<p><b>JIU (email):</b> serious felony, staff assault, sexual assault, recovered phone/wireless device, in-custody arrest.</p>`
+<p><b>JIU:</b> staff assault, PREA/sexual assault, dorm riot, serious felony assault, death, all arrests/cite-outs. Most come in by PREA/Incident Alert. <b>Call SIB (213) 229-2222</b> for JIU on-call: fresh PREA, significant assault/attempt murder, death.</p>`
   }
+},
+{
+  id: "jiu", cat: "investigation",
+  title: "JIU Notifications",
+  sub: "When to notify the Jail Investigations Unit, and how (through SIB)",
+  sources: [{ label: "CIS JIU on-call assignments (Nov 2026 \u2013 Jan 2027)" }, { label: "CIS Training Bulletin (2/7/2018)" }],
+  policy: ["cis-bulletin"],
+  tags: "jiu jail investigations unit cis custody investigative services notification prea sexual assault staff assault dorm riot felony attempt murder arrest cite out death sib on call detective",
+  blocks: [
+    { type: "list", title: "Mandatory JIU notifications", items: ["Assaults on staff", "Sexual assault allegations (PREA, inmate on inmate)", "Dorm riots", "Serious felony assaults", "Inmate deaths", "<b>All</b> arrests and cite-outs"] },
+    { type: "text", text: "Most notifications reach JIU through <b>PREA alerts</b> and <b>Incident Alerts</b>." },
+    { type: "list", title: "Call JIU for", items: ["Fresh PREA incidents", "Significant assaults or attempted murders", "Inmate deaths"] },
+    { type: "warn", text: "<b>Call SIB at <a href=\"tel:+12132292222\">(213) 229-2222</a> and ask for the JIU on-call.</b> SIB has the on-call roster. Do not call JIU personnel directly. Give the incident location and a callback number. Detectives can assist or respond to the facility." }
+  ]
 },
 {
   id: "wcinterview", cat: "investigation", pocket: true,
@@ -572,18 +598,18 @@ const CARDS = [
 },
 {
   id: "package", cat: "reports", pocket: true,
-  title: "Force Package Deadlines",
-  sub: "Deadline calculator",
+  title: "Force Package Tracker",
+  sub: "Track deadlines for every open force package",
   sources: [{ label: "CDM 7-07/000.00", url: PARS.review }, { label: "Rosas 5.1" }],
   policy: ["review-deadlines"],
-  tags: "package deadline 21 days pde 24 hours end of shift first report database",
+  tags: "package deadline tracker 21 days pde 24 hours end of shift first report eforce urn reference calendar",
   blocks: [
-    { type: "tool", tool: "deadlines" }
+    { type: "tool", tool: "packages" }
   ],
   print: {
     front: `<h3>FORCE PACKAGE DEADLINES <small>CDM 7-07</small></h3>
 <table class="clock"><tr><td><b>Before off duty</b></td><td>First reports by everyone who used, directed, or witnessed force</td></tr>
-<tr><td><b>End of shift</b></td><td>Database entry: summary + category</td></tr>
+<tr><td><b>End of shift</b></td><td>eForce entry</td></tr>
 <tr><td><b>24 hours</b></td><td>PDE entry</td></tr>
 <tr><td><b>21 days</b></td><td>W/C package to unit commander</td></tr></table>`,
     back: null
@@ -706,6 +732,32 @@ const CARDS = [
   ]
 },
 
+/* ----------------------------------------------------------- INMATE DEATH */
+{
+  id: "inmatedeath", cat: "death", pocket: true,
+  title: "Inmate Death: Step by Step",
+  sub: "Scene, notifications, SH-J-431, and the Inmate Death Book",
+  sources: [{ label: "CDM 4-10/050.00 (printed 12/13/2023)", url: "https://pars.lasd.org/Viewer/Manuals/14249/Content/19111" }, { label: "Bulletin 2021-11 (rev. 12/14/2021)" }, { label: "SH-J-431 (rev. 05/2022)" }, { label: "CDM 5-03/060.00" }, { label: "MPP 5-03/180.05" }],
+  policy: ["death-cdm-wc", "death-bulletin", "death-cdm-next", "death-medical"],
+  forms: ["SH-J-431"],
+  tags: "inmate death dead deceased died homicide coroner pronounced next of kin sh-j-431 sh-j-430 chief memo death book timeline safety checks title 15 ccsb notification cpr narcan",
+  blocks: [
+    { type: "tool", tool: "death" }
+  ],
+  print: {
+    frontSide: true,
+    front: `<h3>INMATE DEATH BOOK <small>8 full copies of each section</small></h3>
+<ul class="cb dbk"><li>SH-J-430 Inmate Info Sheet</li><li>SH-J-431 W/C In-Custody Death Reporting Form</li><li>Chief&rsquo;s Memo</li><li>SH-R-49 and supplementals (as determined by Homicide)</li><li>Inmate Injury/Illness Report</li><li>Timeline of Events (arrest date/time, agency, officers, safety checks since last known alive)</li><li>Request for Medical Information/Records (sealed)</li><li>DMV information</li><li>Arrest Report</li><li>CCHRS</li><li>RAPS</li><li>LACRIS</li><li>Booking Jacket copy from IRC</li><li>Time copy of In-Service</li><li>Inmate History Log</li><li>Inmate Information (MC01, SI01, IC01)</li><li>Module List (Purge, FC05)</li><li>Module Row Safety Check Log</li><li>Video/pictures of scene; witness info/statements</li><li>Major Incident Log</li><li>IAB Mandatory Notification Form</li><li>Facility emails</li><li>CCTV (all angles, 8 hrs of safety checks, incl. last seen alive)</li><li>Custody radio recordings</li></ul>
+<p class="dnh"><b>Notes</b></p>
+<ul class="cb dbk"><li>Seal the scene ASAP; preserve evidence</li><li>Call the Captain immediately</li><li>Work as a team; delegate: phones, incident log, timeline</li><li>Keep a timeline board</li><li>Private room with phone, copier, computer (OPS or Briefing Room)</li><li>Make notifications per policy; document how and when</li><li>Safety check quality and timing will be at issue. Have an answer ready.</li><li>Make 8 full copies of each section</li></ul>`,
+    back: `<h3>INMATE DEATH: NOTIFICATIONS <small>Phone ASAP &middot; MPP: within 30 min &middot; SH-J-431 order</small></h3>
+<table class="dnt"><tr><td>Unit Commander; Area Chief / Area Commander</td><td>______________</td></tr><tr><td>Homicide Bureau</td><td>(323) 890-5500</td></tr><tr><td>IAB on-call Lt</td><td>(323) 890-5300</td></tr><tr><td>IRC Watch Deputy</td><td>(213) 680-6958</td></tr><tr><td>CCSB (wkdays 0600&ndash;1600 / after hrs)</td><td>(213) 893-6755 / 703-0005</td></tr><tr><td>SIB / DOC</td><td>(213) 229-2222</td></tr><tr><td>Medical Command Center</td><td>(213) 893-5543</td></tr><tr><td>RMB Civil Litigation</td><td>(323) 890-5400</td></tr><tr><td>JIU on-call (ask SIB)</td><td>(213) 229-2222</td></tr></table>
+<p><b>Have ready:</b> name, booking #, URN / ref #, time pronounced and by whom, any force, Title 15 check intervals, FC05 and AJIS printouts, brief synopsis.</p>
+<p><b>Written:</b> Chief&rsquo;s Memo (SH-AD-32A); SH-J-431 to CCSB (ccsbdeathrevteam@lasd.org); IAB Mandatory Notification Form if applicable.</p>
+<p><b>431 synopsis:</b> no cause of death. The Coroner determines it.</p>`
+  }
+},
+
 /* ------------------------------------------------------------- REFERENCE */
 {
   id: "contacts", cat: "reference",
@@ -739,8 +791,9 @@ const CARDS = [
       ["Content checked", APP.checked],
       ["Version", APP.version],
       ["Policy watcher", "Once a week an automatic check compares each linked policy page with the version the cards were built from. If one changes, the card shows a yellow “Policy revised – under review” banner until the content is reviewed and approved."],
-      ["Your data", "My Info, timers, recordings, and the CFIT schedule stay on this device. Nothing is sent anywhere."]
-    ]}
+      ["Your data", "My Info, timers, recordings, force packages, and inmate death incidents stay on this device. Nothing is sent anywhere."]
+    ]},
+    { type: "tool", tool: "share" }
   ]
 }
 ];
@@ -823,13 +876,16 @@ const NOTIFY_ITEMS = [
   { g: "Techniques & events", t: "Any of the IAB-listed force by another agency, witnessed by a member", u: ["IAB-FORM"] },
   { g: "Shootings & deaths", t: "Shot intentionally fired at a person, or any shooting that hits a person", u: ["IAB-CALL"] },
   { g: "Shootings & deaths", t: "Any other shooting (unintentional discharge, warning shot, animal)", u: ["IAB-FORM"] },
-  { g: "Shootings & deaths", t: "Inmate death not from obvious natural causes (murder, suicide, overdose)", u: ["IAB-CALL"] },
-  { g: "Shootings & deaths", t: "Any inmate death; any death following contact with a member", u: ["IAB-FORM"] },
-  { g: "Crimes & personnel", t: "Serious felony crime", u: ["JIU"] },
+  { g: "Shootings & deaths", t: "Inmate death not from obvious natural causes (murder, suicide, overdose)", u: ["IAB-CALL", "JIU-CALL"] },
+  { g: "Shootings & deaths", t: "Any inmate death; any death following contact with a member", u: ["IAB-FORM", "JIU-CALL"] },
+  { g: "Crimes & personnel", t: "Serious felony assault or crime", u: ["JIU"] },
+  { g: "Crimes & personnel", t: "Significant assault or attempted murder", u: ["JIU-CALL"] },
   { g: "Crimes & personnel", t: "Assault on staff (with or without force by staff)", u: ["JIU"] },
-  { g: "Crimes & personnel", t: "Sexual assault", u: ["JIU"] },
+  { g: "Crimes & personnel", t: "Sexual assault allegation (PREA, inmate on inmate)", u: ["JIU"] },
+  { g: "Crimes & personnel", t: "Fresh PREA incident", u: ["JIU-CALL"] },
+  { g: "Crimes & personnel", t: "Dorm riot", u: ["JIU"] },
   { g: "Crimes & personnel", t: "Recovered cell phone / wireless device", u: ["JIU"] },
-  { g: "Crimes & personnel", t: "In-custody arrest", u: ["JIU"] },
+  { g: "Crimes & personnel", t: "Any arrest or cite-out", u: ["JIU"] },
   { g: "Crimes & personnel", t: "Member relieved of duty or arrested; DV arrest, detention, or allegation involving a member", u: ["IAB-FORM"] },
   { g: "Other", t: "IAB is responding", u: ["CFRT"] },
   { g: "Other", t: "W/C discretion: notify CFRT", u: ["CFRT"] }
@@ -918,4 +974,63 @@ const INTERVIEW = {
     ],
     reminder: "Away from other inmates and involved staff. Clarify vague statements and slang. Lock them in; don’t debate."
   }
+};
+
+/* ---------------------------------------------------------------- HOW TO USE
+   Instructions behind the "How to use" button on pages with tools. Each step: [title, text]. */
+const TIMER_HOWTO = [
+  ["Start the timer", "Tap <b>Start: placed now</b> when the inmate is placed. The clock and every due time run from that moment."],
+  ["Log as you go", "When a check is done, tap <b>Done</b>. Use <b>+ comment</b> to add a note to the check. Your name and employee # come from <b>My Info</b> in Settings, so fill that in first."],
+  ["Watch the colors", "Yellow means due within 2 minutes. Red means overdue. Voice reminders announce what is due on any page while the app is open. Choose Voice, Beep, Vibrate, or Silent at the bottom, or <b>Mute 5 min</b>."],
+  ["Medical entry", "When healthcare staff assess the inmate, tap <b>Medical entry</b> and hand them the phone. They choose the result, enter their name, title, and employee or license #, and save. The entry locks. A correction is a new entry."],
+  ["Fluids, restroom, exercise", "Under <b>Inmate was provided</b>, tap the item, then Provided, Refused, or Not provided. Refused or not provided needs a reason."],
+  ["Form details", "Open <b>Form details</b> to fill in the header, personnel, locations, and force questions for the form. Fill them any time, on any phone."],
+  ["Work with partners", "Each phone keeps its own copy. To join or merge: one person taps <b>Show my QR</b>, the other taps <b>Scan partner’s QR</b>. Then switch so both phones have everything. Merge at every relief. Long logs show a few codes that change automatically; keep the camera on the screen. No camera? Use <b>Send as file</b> and <b>Open file</b>."],
+  ["Before you merge", "Your phone only knows about entries it has. If a partner did a check you haven’t merged, your phone still shows it due. If you are together, one of you can mute so reminders aren’t doubled."],
+  ["Finish", "Tap the red removal button when the inmate is removed (tap twice to confirm). Then <b>Email form (PDF)</b> opens your phone’s share menu with the form attached; send it from department email only. <b>Save / print PDF</b> saves a copy."],
+  ["Start over", "<b>New / reset</b> (tap twice) clears this timer from this phone only."]
+];
+const IV_HOWTO = [
+  ["Set up once", "Fill in <b>My Info</b> in Settings (rank, name, employee #). The introduction uses it."],
+  ["Before recording", "Enter the <b>Location</b> and, if you want it in the file name, the <b>Booking #</b>. Check <b>Stamp date, time, and my name</b> to burn them into the video."],
+  ["Camera", "Tap <b>Turn on camera</b>. It starts on the rear camera; the round-arrow button switches cameras. Allow the camera when the phone asks."],
+  ["Camera window", "Tap the small window to enlarge it; tap again to shrink it. Drag it to any corner. Set the default corner and size in Settings › Interview camera."],
+  ["Record", "Tap <b>Record</b>. Read the introduction on screen; the date and time fill in when recording starts. Scroll through the questions while recording. The camera and the Stop button stay on screen."],
+  ["Stop and save", "Tap <b>Stop</b>. The video saves to the phone’s Downloads. Use <b>Save again</b> or <b>Share / move</b> if needed."],
+  ["If the app closes", "Recording is saved in pieces as you go. If the app closes before you stop, reopen this page and tap <b>Save it now</b>."],
+  ["Camera blocked?", "The page explains why and how to allow it. On a county phone, IT may need to turn the camera on. Interview without video until then."]
+];
+const HOWTO = {
+  wrap: { title: "WRAP timer", steps: TIMER_HOWTO },
+  chair: { title: "Safety Chair timer", steps: TIMER_HOWTO.concat([["Extensions", "Before the 2-hour mark, tap <b>Extend 2 hrs</b> and enter who approved it and why. Then have healthcare staff make the extension assessment with <b>Medical entry</b>. <b>Inmate calm</b> starts the 30-minute clock for the removal decision."]]) },
+  wcinterview: { title: "W/C Suspect Interview", steps: IV_HOWTO.concat([["Questions", "Ask the three mandatory questions even if there are no apparent injuries. Follow-up questions are below them."]]) },
+  witness: { title: "Witness Interviews", steps: IV_HOWTO.concat([
+    ["Witness type", "Choose Inmate, Staff, Mental health, or Civilian. The prompts and questions change to match."],
+    ["Consent and willingness", "Mental health staff are asked for permission to record. Inmates are asked if they are willing to be interviewed. If they decline, the screen tells you what to state on camera."],
+    ["More than one witness", "While recording, tap <b>Next witness</b> to mark where each new witness starts. The times are listed on the page."]
+  ]) },
+  package: { title: "Force Package Tracker", steps: [
+    ["Add a package", "Tap <b>+ New package</b>. Only the incident date and time are required. Add the URN, reference #, eForce tracking #, inmates and booking numbers, and a note as you have them."],
+    ["Deadlines", "Each package tracks First reports, eForce entry, PDE entry (24 hours), and the W/C package (21 days). Check each one off when done."],
+    ["Colors", "Red is overdue. Amber is due within 3 days. Green is on track. Overdue and due-soon packages also show on the home screen and in the header."],
+    ["Calendar reminders", "Open a package and tap <b>Add to calendar</b>. Reminders come the day before at 0800 and the morning it’s due. They show only the URN and reference #."],
+    ["Phone notification", "Optional: Settings › Package reminders shows a notification when you open the app and something is overdue or due soon."],
+    ["Finish", "Tap <b>Mark complete</b> to move it to Completed. <b>Reopen</b> brings it back. <b>Delete</b> removes it. Packages stay on this phone only."]
+  ] },
+  inmatedeath: { title: "Inmate Death", steps: [
+    ["Reference anytime", "The <b>Steps</b> tab works without starting anything: medical response, the first minutes, the command post, and notifications."],
+    ["Start an incident", "Tap <b>Start inmate death incident</b> to log calls and track the book on this phone. Tap <b>Pronounced now</b>, or enter the time on the SH-J-431 tab, to start the 30-minute notification clock."],
+    ["Assign roles", "On the Steps tab, enter who has the phones, the incident log, the timeline, the book, and the scene."],
+    ["Calls", "Call in SH-J-431 order. Enter the person contacted and tap <b>Log</b> to record the time. Log written notifications with <b>Sent</b>. <b>Copy for SH-J-431</b> copies it all."],
+    ["Homicide and SH-J-431", "The <b>Homicide</b> tab has the questions Homicide will ask. The <b>SH-J-431</b> tab holds the form information; days in custody are figured for you."],
+    ["Book and print", "<b>Book</b> is the Inmate Death Book checklist (8 copies). <b>Print</b> makes the cover page, the table of contents and tab pages, the prefilled medical records request, and the SH-J-431 information sheet."],
+    ["Finish", "<b>What Happens Next</b> shows what other units handle. <b>Close this incident</b> (tap twice) clears it from this phone."]
+  ] },
+  notify: { title: "Notification Checker", steps: [
+    ["Check what happened", "Tap every item that applies. The results show who to notify and how."],
+    ["Force category", "Set the force category at the top. CFIT is notified on all Category 2 and 3 force; the CFIT box shows today’s on-call sergeant."],
+    ["Read the results", "Red is an immediate call. Amber is a call or form. Blue is JIU. Phone numbers are tap-to-call, and CFRT switches to the after-hours number automatically."],
+    ["Filter", "The All / IAB / CFRT / CFIT / JIU tabs narrow the list to one unit."],
+    ["Start over", "<b>Clear</b> unchecks everything."]
+  ] }
 };

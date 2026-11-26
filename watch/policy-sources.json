@@ -1,11 +1,80 @@
 [
-  { "section": "CDM 7-01/030.00 Limitations on Force", "url": "https://pars.lasd.org/Viewer/Manuals/14249/Content/13602", "cards": ["limitations"] },
-  { "section": "CDM 7-01/040.00 Planned Use of Force", "url": "https://pars.lasd.org/Viewer/Manuals/14249/Content/13603", "cards": ["planned", "extraction"] },
-  { "section": "CDM 7-02/010.00 Pregnant Inmates", "url": "https://pars.lasd.org/Viewer/Manuals/14249/Content/13609", "cards": ["pregnant"] },
-  { "section": "CDM 7-03/030.00 Medically Ordered Restraint Devices", "url": "https://pars.lasd.org/Viewer/Manuals/14249/Content/13618", "cards": ["restraintrules"] },
-  { "section": "CDM 7-03/040.00 Safety Chair", "url": "https://pars.lasd.org/Viewer/Manuals/14249/Content/13619", "cards": ["chair"] },
-  { "section": "CDM 7-03/050.00 WRAP Restraint", "url": "https://pars.lasd.org/Viewer/Manuals/14249/Content/21787", "cards": ["wrap"] },
-  { "section": "CDM 7-07/000.00 Use of Force Review Procedures", "url": "https://pars.lasd.org/Viewer/Manuals/14249/Content/13627", "cards": ["onscene", "wcinterview", "witness", "medical", "reportreview", "package", "restraintrules"] },
-  { "section": "CDM 7-07/010.00 Custody Force Response Team", "url": "https://pars.lasd.org/Viewer/Manuals/14249/Content/13628", "cards": ["notify"] },
-  { "section": "MPP 3-10/038.00 Reportable Use of Force and Force Categories", "url": "https://pars.lasd.org/Viewer/Manuals/10008/Content/21034", "cards": ["forcecats", "notify"] }
+ {
+  "section": "CDM 7-01/030.00 Limitations on Force",
+  "url": "https://pars.lasd.org/Viewer/Manuals/14249/Content/13602",
+  "cards": [
+   "limitations"
+  ]
+ },
+ {
+  "section": "CDM 7-01/040.00 Planned Use of Force",
+  "url": "https://pars.lasd.org/Viewer/Manuals/14249/Content/13603",
+  "cards": [
+   "planned",
+   "extraction"
+  ]
+ },
+ {
+  "section": "CDM 7-02/010.00 Pregnant Inmates",
+  "url": "https://pars.lasd.org/Viewer/Manuals/14249/Content/13609",
+  "cards": [
+   "pregnant"
+  ]
+ },
+ {
+  "section": "CDM 7-03/030.00 Medically Ordered Restraint Devices",
+  "url": "https://pars.lasd.org/Viewer/Manuals/14249/Content/13618",
+  "cards": [
+   "restraintrules"
+  ]
+ },
+ {
+  "section": "CDM 7-03/040.00 Safety Chair",
+  "url": "https://pars.lasd.org/Viewer/Manuals/14249/Content/13619",
+  "cards": [
+   "chair"
+  ]
+ },
+ {
+  "section": "CDM 7-03/050.00 WRAP Restraint",
+  "url": "https://pars.lasd.org/Viewer/Manuals/14249/Content/21787",
+  "cards": [
+   "wrap"
+  ]
+ },
+ {
+  "section": "CDM 7-07/000.00 Use of Force Review Procedures",
+  "url": "https://pars.lasd.org/Viewer/Manuals/14249/Content/13627",
+  "cards": [
+   "onscene",
+   "wcinterview",
+   "witness",
+   "medical",
+   "reportreview",
+   "package",
+   "restraintrules"
+  ]
+ },
+ {
+  "section": "CDM 7-07/010.00 Custody Force Response Team",
+  "url": "https://pars.lasd.org/Viewer/Manuals/14249/Content/13628",
+  "cards": [
+   "notify"
+  ]
+ },
+ {
+  "section": "MPP 3-10/038.00 Reportable Use of Force and Force Categories",
+  "url": "https://pars.lasd.org/Viewer/Manuals/10008/Content/21034",
+  "cards": [
+   "forcecats",
+   "notify"
+  ]
+ },
+ {
+  "section": "CDM 4-10/050.00 Inmate Deaths",
+  "url": "https://pars.lasd.org/Viewer/Manuals/14249/Content/19111",
+  "cards": [
+   "inmatedeath"
+  ]
+ }
 ]
