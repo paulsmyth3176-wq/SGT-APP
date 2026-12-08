@@ -49,12 +49,16 @@ const DEATH = {
   // Step 4 — telephone notifications (SH-J-431 order). contact: id in CONTACTS
   calls: [
     { id: "uc", label: "Unit Commander (Captain)", note: "Call immediately", phone: "" },
-    { id: "area", label: "Area Chief and Area Commander", phone: "" },
+    { id: "area", label: "Area Commander", phone: "" },
+    { id: "divchief", label: "Division Chief", phone: "" },
     { id: "homicide", label: "Homicide Bureau", contact: "homicide", note: "Use the Homicide call sheet" },
+    { id: "cis", label: "Custody Investigative Services (CIS)", contact: "cis", note: "Suspected overdoses" },
+    { id: "cisk9", label: "CIS K-9 Sergeant", contact: "cisk9", note: "Suspected overdoses" },
     { id: "iab", label: "IAB on-call Lieutenant", contact: "iab", note: "Deaths following contact with a member; MPP 3-10/100.00 and 3-10/110.00 circumstances" },
     { id: "irc", label: "IRC Watch Deputy", contact: "irc", note: "Also ask the IRC W/C to copy the booking jacket" },
     { id: "ccsb", label: "CCSB", contact: "ccsb" },
-    { id: "sib", label: "SIB / Operations Center", contact: "sib", note: "HQ Ops Log entry" },
+    { id: "sib", label: "Sheriff’s Information Bureau (SIB)", contact: "sib", note: "HQ Ops Log entry" },
+    { id: "ops", label: "Operations Center", contact: "ops" },
     { id: "medcmd", label: "Sheriff’s Medical Command Center", contact: "medcmd" },
     { id: "rmb", label: "RMB – Civil Litigation Unit", contact: "rmb" },
     { id: "jiu", label: "JIU on-call (through SIB)", contact: "jiu", note: "Not on the SH-J-431. Required by the JIU on-call notice: ask SIB for the JIU on-call." }
@@ -62,7 +66,8 @@ const DEATH = {
   written: [
     { id: "chiefmemo", label: "Division Chief memo with brief synopsis (SH-AD-32A)", email: "Custody Div All Chief’s Memos", note: "Homicide writes the Inmate Death Notification Memo when they respond; the unit writes it when they don’t or when Homicide directs." },
     { id: "431", label: "Watch Commander In-Custody Death Reporting Form (SH-J-431) to CCSB", email: "CCSB – Death Review Team (ccsbdeathrevteam@lasd.org)" },
-    { id: "iabform", label: "IAB Mandatory Notification Form (if applicable)", email: "IAB Mandatory Notification" }
+    { id: "iabform", label: "IAB Mandatory Notification Form (if applicable)", email: "IAB Mandatory Notification" },
+    { id: "invemp", label: "Inmate Death – Involved Employee Form (CCSB)", email: "ccsbdeathrevteam@lasd.org", note: "Every employee involved: discovery, assessment, first aid, CPR, AED, breaths, Narcan. Use the Involved Staff tab." }
   ],
 
   // Homicide call sheet (Bulletin 2021-11)
@@ -86,7 +91,7 @@ const DEATH = {
     { id: "tod", l: "Date and time of death", t: "datetime-local", key: true }, { id: "pronby", l: "Pronounced dead by" },
     { id: "loc", l: "Location of death", t: "select", o: ["", "Booking", "Housing Area", "Common Area", "Holding Area", "Medical Area", "Mental Health Area", "Other"] },
     { id: "locother", l: "Location detail / Other" },
-    { id: "fac", l: "Facility of death", t: "select", o: ["", "Custody Facility", "Station", "Local Hospital", "State Hospital", "Other"] },
+    { id: "fac", l: "Facility of death", t: "select", o: ["", "Station Jail", "Custody Facility", "Local Hospital", "State Hospital", "Court Lock-up", "Other"] },
     { id: "facname", l: "Facility name" },
     { id: "t15", l: "Title 15 safety checks", t: "select", o: ["", "15 Minutes", "30 Minutes", "60 Minutes"] },
     { sec: "Custody" },
@@ -108,10 +113,11 @@ const DEATH = {
       "Custody Support Services In-Custody Reporting Form – Inmate Info Sheet (SH-J-430)",
       "Watch Commander’s In-Custody Death Reporting Form – Inmate Information (SH-J-431)",
       "Chief’s Memo",
-      "SH-R-49 and any supplemental reports (as determined by Homicide Bureau)",
+      "SH-R-49 and any supplemental reports (as determined by Homicide Bureau). Not to be deferred",
       "Supplemental Reports (SH-R-77) — may not be deferred|b",
-      "Inmate Injury/Illness Report (SH-J-212)",
-      "Internal Affairs Bureau – Mandatory Notification Form"
+      "Inmate Injury/Illness Report (SH-J-212), if the inmate had a physical/visible injury needing treatment or was sent to an outside facility",
+      "Internal Affairs Bureau – Mandatory Notification Form",
+      "Inmate Death – Involved Employee Form (to CCSB)"
     ]},
     { g: "Timeline", items: [
       "Timeline of Events (arrest date/time, agency, officers, and safety checks since the inmate was known to be alive)"
@@ -125,7 +131,7 @@ const DEATH = {
       "LACRIS (with photo)",
       "Copy of Inmate Booking Jacket from IRC (tell investigators it’s a copy)",
       "Inmate History Log",
-      "Inmate Information (MC01, SI01, IC01)",
+      "Inmate Information and AJIS screens (MC01, SI01, IC01, IC10, DA01)",
       "IC12 screen print-out|b",
       "Inmate movement print-out (DIMMS)|b"
     ]},
@@ -138,9 +144,9 @@ const DEATH = {
     ]},
     { g: "Evidence and media", items: [
       "Video/pictures of scene and witness information/statements",
-      "CCTV (all angles, 8 hours of safety checks, including when the inmate was last seen alive)",
-      "Custody radio recordings regarding this incident",
-      "Major Incident Log"
+      "CCTV with timestamps: at least the four Title 15 checks before discovery (CCSB); facility practice is all angles, 8 hours of safety checks, including when the inmate was last seen alive. Include hand-held video",
+      "Hand-held/custody radio traffic, with timestamps",
+      "Major Incident Log (SH-R-620)"
     ]},
     { g: "Correspondence", items: [
       "Facility emails (PDC North emails)"
@@ -155,7 +161,7 @@ const DEATH = {
     "Request for Medical Information/Records (make sure records get sealed)",
     "DMV Information", "Arrest Report", "CCHRS", "RAPS", "LACRIS",
     "Inmate Booking Jacket from IRC", "Time Copy of In-Service", "Inmate History Log",
-    "Inmate Information (MC01, SI01, IC01)", "Module List of Inmates (Purge) (FC05 – inmate housing location)",
+    "Inmate Information and AJIS screens (MC01, SI01, IC01, IC10, DA01)", "Module List of Inmates (Purge) (FC05 – inmate housing location)",
     "Module Row Safety Check Log", "Video/Pictures of Scene and Witness Information/Statements",
     "Major Incident Log", "PDC North Emails"
   ],
@@ -166,14 +172,13 @@ const DEATH = {
     "<b>CCSB:</b> notifies the OIG immediately; sends the CCSB In-Custody Death Reporting Form to the DOJ, ACLU, OIG, County Counsel, RMB, and Jail Mental Health within <b>48 hours</b>.",
     "<b>Executive Inmate Death Reviews</b> within <b>2, 7, and 30 working days</b> (Level I, II, or III).",
     "<b>Unit commander:</b> written response on corrective or preventive action within <b>30 days</b> of receiving the review.",
-    "<b>State reporting</b> (Title 15 §1046): DOJ report copy to the BSCC within 10 days; initial review report within 30 days; copy to the BSCC within 60 days.",
     "<b>Suicides:</b> CHS Clinical Mortality Review and a Psychological Autopsy; final report within six months."
   ]
 };
 
 /* Exact policy text for the Inmate Death card */
 Object.assign(POLICY, {
-"death-cdm-wc": { exact: true, src: "CDM 4-10/050.00 Inmate Death – Reporting and Review Process (printed 12/13/2023; revised 12/14/2021) — Unit Watch Commander Responsibilities", url: "https://pars.lasd.org/Viewer/Manuals/14249/Content/19111", html: `
+"death-cdm-wc": { exact: true, src: "CDM 4-10/050.00 Inmate Death – Reporting and Review Process (printed 10/8/2025; revised 12/14/2021; last reviewed 4/1/2024) — Unit Watch Commander Responsibilities", url: "https://pars.lasd.org/Viewer/Manuals/14249/Content/19111", html: `
 <p><b>Telephonic Notifications</b></p>
 <p>In the event of an inmate/prisoner death in a Los Angeles County jail, the watch commander of the unit, at the time of the inmate death, shall be responsible for making a telephonic notification of the death and all pertinent information, as soon as possible, to the following:</p>
 <ul><li>Concerned Custody Services Division Chief(s);</li><li>Area Commander;</li><li>Unit Commander;</li><li>Homicide Bureau;</li><li>Internal Affairs Bureau (IAB);</li><li>Inmate Reception Center (IRC) Watch Deputy;</li><li>Sheriff’s Information Bureau (SIB) - Operations Center;</li><li>Sheriff's Medical Command Center, Twin Towers Correctional Facility;</li><li>Risk Management Bureau - Civil Litigation Unit;</li><li>Custody Compliance and Sustainability Bureau (CCSB) or the on-call supervisor/manager (after hours.)</li></ul>
@@ -194,7 +199,7 @@ Object.assign(POLICY, {
 <p>When making notification of death to Homicide Bureau, watch commanders should provide the following information:</p>
 <ul><li>Any uses of force with custody personnel within the last 90 days</li><li>Any physical altercations involving the inmate within the last 90 days</li><li>Number of days in-custody and arrest charge</li><li>Any indications of foul play, misconduct, or suspicious circumstances</li><li>Time pronounced deceased or time transported to local hospital</li><li>Is the scene being held by custody personnel?</li><li>Any available medical history</li><li>Any circumstances that would require investigative expertise or Homicide detective response</li></ul>
 <p>Any questions concerning the contents of this bulletin can be directed to the Custody Compliance and Sustainability Bureau (CCSB) Death Review Team, at ccsbdeathrevteam@lasd.org, or (213) 893-6755.</p>
-<p class="src2">The facility Inmate Death Book calls for 8 copies of each section; the Bulletin’s minimum is 3.</p>` },
+<p class="src2">CCSB’s Inmate Death Documentation sheet (04/02/2025) also calls for three packets: Homicide Bureau, CCSB, and Facility Operations; any others at the Homicide detective’s discretion. The facility Inmate Death Book practice is 8 copies of each section.</p>` },
 
 "death-cdm-next": { exact: true, src: "CDM 4-10/050.00 — CCSB, review, and unit commander responsibilities (excerpts)", url: "https://pars.lasd.org/Viewer/Manuals/14249/Content/19111", html: `
 <p>Upon notification of an inmate death, the CCSB captain, or their designee, shall make an immediate notification to the Office of the Inspector General (OIG). The CCSB captain, or their designee, shall schedule a review which includes the following personnel: the unit commander of CCSB/Access to Care Bureau (ACB), the Director of Correctional Health Services (CHS) or their designee within two working days of the occurrence.</p>

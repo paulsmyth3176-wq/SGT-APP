@@ -13,7 +13,7 @@ const APP = {
     "Do everything, even if it’s not your direct responsibility.",
     "Say “don’t ask questions.”"
   ],
-  version: "0.4 proof of concept",
+  version: "0.4.2 proof of concept",
   checked: "11/25/2026",
   eformsLibrary: "http://lasdweb/sites/eForms/Documents/Forms/AllItems.aspx"
 };
@@ -38,7 +38,7 @@ const FORMS = {
   "SH-R-637": { name: "Inmate Safety Chair Security Check Log", rev: "06/2024", eforms: null, copy: null },
   "SH-J-480": { name: "WRAP Restraint/WRAP Cart Security Check Log", rev: "02/26", eforms: null, copy: null },
   "SH-J-212F": { name: "Use of Force – Medical Report", rev: "12/2025", eforms: null, copy: null },
-  "SH-J-431": { name: "Watch Commander\u2019s In-Custody Death Reporting Form", rev: "05/2022", eforms: null, copy: null },
+  "SH-J-431": { name: "Watch Commander\u2019s In-Custody Death Reporting Form", rev: "02/2025 (draft)", eforms: null, copy: null },
   "SH-J-430": { name: "CSS In-Custody Death Reporting Form \u2013 Inmate Info Sheet", rev: "", eforms: null, copy: null },
   "IAB-MNF": { name: "IAB Mandatory Notification Form", rev: "1/16/2024", eforms: null, copy: null },
   "SH-R-438": { name: "Supervisor’s Report on Use of Force", rev: "", eforms: null, copy: null },
@@ -54,19 +54,22 @@ const CONTACTS = [
     after: { unit: "CFRT on-call Lieutenant via Department Operations Center", phone: "(213) 229-2222", label: "After hours" }, note: "W/C notifies by phone. CFRT Lt decides whether to respond.", src: "CDM 7-07/010.00; team direction" },
   { id: "iab", unit: "IAB on-call Lieutenant", phone: "(323) 890-5300", alt: { unit: "After hours: via Sheriff\u2019s Information Bureau", phone: "(213) 229-2222" }, email: "IAB Mandatory Notification", note: "Deaths following contact with a member, and the force incidents listed in MPP 3-10/100.00.", src: "SH-J-431; MPP 5-03/180.05" },
   { id: "homicide", unit: "Homicide Bureau", phone: "(323) 890-5500", src: "SH-J-431" },
-  { id: "sib", unit: "Sheriff\u2019s Information Bureau (SIB) / Department Operations Center", phone: "(213) 229-2222", alt: { unit: "Operations Center (second line)", phone: "(213) 229-3392" }, src: "SH-J-431" },
+  { id: "sib", unit: "Sheriff\u2019s Information Bureau (SIB) / Department Operations Center", phone: "(213) 229-2222", src: "SH-J-431" },
   { id: "ccsb", unit: "Custody Compliance and Sustainability Bureau (CCSB)", phone: "(213) 893-6755", hours: { days: [1, 2, 3, 4, 5], start: "0600", end: "1600", label: "Office (0600\u20131600 weekdays)" },
     after: { unit: "CCSB after hours", phone: "(213) 703-0005", label: "After hours (1600\u20130600, weekends, holidays)" }, email: "CCSB \u2013 Death Review Team (ccsbdeathrevteam@lasd.org)", src: "SH-J-431; Bulletin 2021-11" },
   { id: "irc", unit: "IRC Watch Deputy", phone: "(213) 680-6958", src: "SH-J-431" },
-  { id: "medcmd", unit: "Sheriff\u2019s Medical Command Center (TTCF)", phone: "(213) 893-5543", alt: { unit: "Second line", phone: "(213) 893-5545" }, src: "SH-J-431" },
+  { id: "medcmd", unit: "Sheriff\u2019s Medical Command Center", phone: "(213) 757-5000", alt: { unit: "Also", phone: "(213) 757-5100" }, note: "Also (213) 757-5200.", src: "SH-J-431 (draft Rev. 02/2025)" },
+  { id: "cis", unit: "Custody Investigative Services (CIS): suspected overdoses", phone: "(213) 407-6522", src: "SH-J-431 (draft Rev. 02/2025)" },
+  { id: "cisk9", unit: "CIS K-9 Sergeant: suspected overdoses", phone: "(213) 326-2881", src: "SH-J-431 (draft Rev. 02/2025)" },
+  { id: "ops", unit: "Operations Center", phone: "(213) 229-3392", src: "SH-J-431 (draft Rev. 02/2025)" },
   { id: "rmb", unit: "Risk Management Bureau \u2013 Civil Litigation Unit", phone: "(323) 890-5400", src: "SH-J-431" },
   { id: "chs", unit: "Correctional Health Services (pending diagnosis follow-up)", phone: "(213) 893-5544", src: "SH-J-212F (rev. 12/2025)" },
   { id: "jiu", unit: "JIU on-call (through SIB; ask for the JIU on-call)", phone: "(213) 229-2222", note: "Do not call JIU personnel directly. SIB has the on-call roster. Give the incident location and a callback number.", src: "CIS JIU on-call assignments (Nov 2026 \u2013 Jan 2027)" }
 ];
 
 const CATEGORIES = [
-  { id: "force", name: "Force Rules", icon: "⚖️" },
-  { id: "restraints", name: "Restraints", icon: "⛓️" },
+  { id: "force", name: "Force Policy", icon: "⚖️" },
+  { id: "restraints", name: "Restraints", icon: '<img class="icimg" src="icons/handcuffs.svg" alt="">' },
   { id: "weapons", name: "Special Weapons & Less Lethal", icon: "🎯" },
   { id: "investigation", name: "Investigation", icon: "🔍" },
   { id: "reports", name: "Reports & Packages", icon: "📁" },
@@ -226,7 +229,8 @@ const CARDS = [
       ["Category 1", "Takedowns; OC/aerosols or PepperBall powder causing only discomfort; pointing a firearm when alleged to violate policy. <b>No injury.</b>"],
       ["Category 2", "<b>Face, head, or neck strikes or punches with hands or fists</b>; any identifiable injury; pain later attributed to an identifiable injury; other force not Cat 1 or 3."],
       ["Category 3", "Shootings at/hitting a person; hospital admission, serious bodily injury, or death; impact/object strikes to face, head, neck; kicks or knee strikes to those areas; skeletal fractures; improvised weapons meeting Cat 3; canine bites; any IAB Force/Shooting Response Team response."]
-    ]}
+    ]},
+    { type: "warn", text: "<b>CFIT is notified on every Category 2 and every Category 3 use of force.</b> Today’s on-call sergeant is in the <a href=\"#/card/notify\">Notification Checker</a> and Contacts." }
   ]
 },
 
@@ -420,19 +424,17 @@ const CARDS = [
       "Involved staff do not escort or transport the inmate",
       "Separate involved and witness staff until first reports are written",
       "Identify all witnesses: staff, medical/MH, chaplains, civilians, inmates (including those who say they saw nothing)",
-      "Interview MH staff who witnessed or tried to resolve it (record with their permission)",
       "Interview inmate witnesses away from other inmates and involved staff",
       "Photograph/video the scene as close to incident conditions as possible",
       "Find and secure all recordings (CCTV, handheld, BWC)",
-      "Walk-through with involved staff, at the scene if possible",
+      "Conduct a debrief with involved staff",
       "Photograph staff injuries, swelling, redness, or document none",
       "Notifications: see the Notification Checker"
     ]},
     { type: "check", title: "Reports and video", items: [
       "Everyone who used, directed, or witnessed force writes a first report before going off duty",
-      "Review first reports before any video viewing",
-      "Misconduct or missed notification on video? Consult the W/C before going further",
-      "Otherwise, admonish, then allow video review; changes go in a supplemental or are specifically noted",
+      "If any potential policy violations are observed, consult the W/C before going further",
+      "If viewing CCTV video would be beneficial after the first reports have been reviewed, provide personnel with the video admonishment and then allow video review; changes go in a supplemental or are specifically noted",
       "Hospital: interview the physician on extent of injuries and consistency with reported force; follow up on admission or a pending diagnosis"
     ]},
     { type: "warn", text: "<b>IAB Force/Shooting Team responding?</b> Your role is limited to: notify the W/C, identify witnesses, keep involved members from communicating, preserve the scene and evidence." }
@@ -440,9 +442,9 @@ const CARDS = [
   print: {
     front: `<h3>SERGEANT ON SCENE <small>CDM 7-07/000.00</small></h3>
 <p class="pw">Planned, directed, or participated? Don’t investigate it.</p>
-<ul class="cb"><li>Respond; advise W/C</li><li>Medical assessment ASAP (refusals only to medical)</li><li>Involved staff don’t escort</li><li>Separate staff until first reports done</li><li>All witnesses: staff, medical/MH, civilians, inmates (incl. “saw nothing”)</li><li>MH witness interview (recorded w/ permission)</li><li>Inmate witnesses away from others</li><li>Photo/video scene; secure all video</li><li>Staff injury photos (or none)</li><li>IAB / CFRT / CFIT / JIU notifications</li></ul>`,
+<ul class="cb"><li>Respond; advise W/C</li><li>Medical assessment ASAP (refusals only to medical)</li><li>Involved staff don’t escort</li><li>Separate staff until first reports done</li><li>All witnesses: staff, medical/MH, civilians, inmates (incl. “saw nothing”)</li><li>Inmate witnesses away from others</li><li>Photo/video scene; secure all video</li><li>Staff injury photos (or none)</li><li>IAB / CFRT / CFIT / JIU notifications</li></ul>`,
     back: `<h3>REPORTS &amp; VIDEO</h3>
-<ul class="cb"><li>First reports before going off duty</li><li>Review reports <b>before</b> anyone views video</li><li>Misconduct / missed notification on video? Stop; consult W/C</li><li>Otherwise admonish, then video review; changes noted or supplemental</li><li>Hospital: interview physician &mdash; injuries consistent with force?</li><li>Follow up on admission / pending diagnosis</li></ul>
+<ul class="cb"><li>First reports before going off duty</li><li>Potential policy violation observed? Consult W/C before going further</li><li>Video helpful after reports reviewed? Video admonishment, then review; changes noted or supplemental</li><li>Hospital: interview physician &mdash; injuries consistent with force?</li><li>Follow up on admission / pending diagnosis</li></ul>
 <p class="pw"><b>IAB Force/Shooting Team responding:</b> notify W/C, identify witnesses, keep involved staff apart, preserve scene and evidence. Nothing more.</p>`
   }
 },
@@ -746,14 +748,14 @@ const CARDS = [
   ],
   print: {
     frontSide: true,
-    front: `<h3>INMATE DEATH BOOK <small>8 full copies of each section</small></h3>
-<ul class="cb dbk"><li>SH-J-430 Inmate Info Sheet</li><li>SH-J-431 W/C In-Custody Death Reporting Form</li><li>Chief&rsquo;s Memo</li><li>SH-R-49 and supplementals (as determined by Homicide)</li><li>Inmate Injury/Illness Report</li><li>Timeline of Events (arrest date/time, agency, officers, safety checks since last known alive)</li><li>Request for Medical Information/Records (sealed)</li><li>DMV information</li><li>Arrest Report</li><li>CCHRS</li><li>RAPS</li><li>LACRIS</li><li>Booking Jacket copy from IRC</li><li>Time copy of In-Service</li><li>Inmate History Log</li><li>Inmate Information (MC01, SI01, IC01)</li><li>Module List (Purge, FC05)</li><li>Module Row Safety Check Log</li><li>Video/pictures of scene; witness info/statements</li><li>Major Incident Log</li><li>IAB Mandatory Notification Form</li><li>Facility emails</li><li>CCTV (all angles, 8 hrs of safety checks, incl. last seen alive)</li><li>Custody radio recordings</li></ul>
+    front: `<h3>INMATE DEATH BOOK</h3>
+<ul class="cb dbk"><li>SH-J-430 Inmate Info Sheet</li><li>SH-J-431 W/C In-Custody Death Reporting Form</li><li>Chief&rsquo;s Memo</li><li>SH-R-49 and supplementals (as determined by Homicide)</li><li>Inmate Injury/Illness Report</li><li>Timeline of Events (arrest date/time, agency, officers, safety checks since last known alive)</li><li>Request for Medical Information/Records (sealed)</li><li>DMV information</li><li>Arrest Report</li><li>CCHRS</li><li>RAPS</li><li>LACRIS</li><li>Booking Jacket copy from IRC</li><li>Time copy of In-Service</li><li>Inmate History Log</li><li>Inmate Info / AJIS (MC01, SI01, IC01, IC10, DA01)</li><li>Module List (Purge, FC05)</li><li>Module Row Safety Check Log</li><li>Video/pictures of scene; witness info/statements</li><li>Major Incident Log (SH-R-620)</li><li>IAB Mandatory Notification Form</li><li>Involved Employee Form (to CCSB)</li><li>Facility emails</li><li>CCTV: 4+ T-15 checks pre-discovery (facility: 8 hrs)</li><li>Custody radio recordings</li></ul>
 <p class="dnh"><b>Notes</b></p>
-<ul class="cb dbk"><li>Seal the scene ASAP; preserve evidence</li><li>Call the Captain immediately</li><li>Work as a team; delegate: phones, incident log, timeline</li><li>Keep a timeline board</li><li>Private room with phone, copier, computer (OPS or Briefing Room)</li><li>Make notifications per policy; document how and when</li><li>Safety check quality and timing will be at issue. Have an answer ready.</li><li>Make 8 full copies of each section</li></ul>`,
+<ul class="cb dbk"><li>Seal the scene ASAP; preserve evidence</li><li>Call the Captain immediately</li><li>Work as a team; delegate: phones, incident log, timeline</li><li>Keep a timeline board</li><li>Private room: phone, copier, computer (OPS/Briefing Rm)</li><li>Make notifications per policy; document how and when</li><li>Safety check quality and timing will be at issue. Have an answer ready.</li><li>3 packets: Homicide, CCSB, Facility Ops (facility: 8 copies)</li></ul>`,
     back: `<h3>INMATE DEATH: NOTIFICATIONS <small>Phone ASAP &middot; MPP: within 30 min &middot; SH-J-431 order</small></h3>
-<table class="dnt"><tr><td>Unit Commander; Area Chief / Area Commander</td><td>______________</td></tr><tr><td>Homicide Bureau</td><td>(323) 890-5500</td></tr><tr><td>IAB on-call Lt</td><td>(323) 890-5300</td></tr><tr><td>IRC Watch Deputy</td><td>(213) 680-6958</td></tr><tr><td>CCSB (wkdays 0600&ndash;1600 / after hrs)</td><td>(213) 893-6755 / 703-0005</td></tr><tr><td>SIB / DOC</td><td>(213) 229-2222</td></tr><tr><td>Medical Command Center</td><td>(213) 893-5543</td></tr><tr><td>RMB Civil Litigation</td><td>(323) 890-5400</td></tr><tr><td>JIU on-call (ask SIB)</td><td>(213) 229-2222</td></tr></table>
+<table class="dnt"><tr><td>Unit Cmdr; Area Cmdr; Division Chief</td><td>______________</td></tr><tr><td>Homicide Bureau</td><td>(323) 890-5500</td></tr><tr><td>CIS / CIS K-9 Sgt (overdose)</td><td>407-6522 / 326-2881</td></tr><tr><td>IAB on-call Lt</td><td>(323) 890-5300</td></tr><tr><td>IRC Watch Deputy</td><td>(213) 680-6958</td></tr><tr><td>CCSB (wkdays 0600&ndash;1600 / after hrs)</td><td>(213) 893-6755 / 703-0005</td></tr><tr><td>SIB / Operations Center</td><td>229-2222 / 229-3392</td></tr><tr><td>Medical Command Center</td><td>(213) 757-5000</td></tr><tr><td>RMB Civil Litigation</td><td>(323) 890-5400</td></tr><tr><td>JIU on-call (ask SIB)</td><td>(213) 229-2222</td></tr></table>
 <p><b>Have ready:</b> name, booking #, URN / ref #, time pronounced and by whom, any force, Title 15 check intervals, FC05 and AJIS printouts, brief synopsis.</p>
-<p><b>Written:</b> Chief&rsquo;s Memo (SH-AD-32A); SH-J-431 to CCSB (ccsbdeathrevteam@lasd.org); IAB Mandatory Notification Form if applicable.</p>
+<p><b>Written:</b> Chief&rsquo;s Memo (SH-AD-32A); SH-J-431 and Involved Employee Form to CCSB (ccsbdeathrevteam@lasd.org); IAB Mandatory Notification Form if applicable.</p>
 <p><b>431 synopsis:</b> no cause of death. The Coroner determines it.</p>`
   }
 },
@@ -1023,7 +1025,8 @@ const HOWTO = {
     ["Assign roles", "On the Steps tab, enter who has the phones, the incident log, the timeline, the book, and the scene."],
     ["Calls", "Call in SH-J-431 order. Enter the person contacted and tap <b>Log</b> to record the time. Log written notifications with <b>Sent</b>. <b>Copy for SH-J-431</b> copies it all."],
     ["Homicide and SH-J-431", "The <b>Homicide</b> tab has the questions Homicide will ask. The <b>SH-J-431</b> tab holds the form information; days in custody are figured for you."],
-    ["Book and print", "<b>Book</b> is the Inmate Death Book checklist (8 copies). <b>Print</b> makes the cover page, the table of contents and tab pages, the prefilled medical records request, and the SH-J-431 information sheet."],
+    ["Involved staff", "On the <b>Involved Staff</b> tab, list every employee involved and check what each did (discovery, assessment, first aid, CPR, AED, breaths, Narcan). Print it or copy it for the Involved Employee Form to CCSB."],
+    ["Book and print", "<b>Book</b> is the Inmate Death Book checklist (3 packets per CCSB; facility practice 8 copies). <b>Print</b> makes the cover page, the table of contents and tab pages, the prefilled medical records request, and the SH-J-431 information sheet."],
     ["Finish", "<b>What Happens Next</b> shows what other units handle. <b>Close this incident</b> (tap twice) clears it from this phone."]
   ] },
   notify: { title: "Notification Checker", steps: [

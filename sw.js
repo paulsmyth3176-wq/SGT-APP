@@ -1,9 +1,9 @@
 // Offline support. Bump VERSION whenever you change any file so phones pick up the update.
-const VERSION = "wwasd-v0.4.1";
+const VERSION = "wwasd-v0.4.2";
 const FILES = [
   "./", "index.html", "styles.css", "app.js", "data.js", "card-updates.js", "policytext.js", "death-data.js", "cfit-roster.js", "lib/qrcode.js", "lib/jsqr.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png",
-  "icons/apple-touch-icon.png", "icons/favicon-64.png", "icons/sgt.jpg"
+  "icons/apple-touch-icon.png", "icons/favicon-64.png", "icons/sgt.jpg", "icons/handcuffs.svg"
 ];
 
 self.addEventListener("install", (e) => {

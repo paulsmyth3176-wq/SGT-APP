@@ -569,7 +569,7 @@
   /* ================= Inmate Death ================= */
   const dGet = () => store.get("death", null);
   const dSet = (d) => store.set("death", d);
-  const DTABS = [["steps", "Steps"], ["calls", "Calls"], ["hom", "Homicide"], ["f431", "SH-J-431"], ["book", "Book"], ["print", "Print"], ["next", "What Happens Next"]];
+  const DTABS = [["steps", "Steps"], ["calls", "Calls"], ["hom", "Homicide"], ["f431", "SH-J-431"], ["staff", "Involved Staff"], ["book", "Book"], ["print", "Print"], ["next", "What Happens Next"]];
   const hhmm = (v) => { if (!v) return ""; const d = new Date(v); return isNaN(d) ? "" : pad(d.getHours()) + pad(d.getMinutes()); };
   const localDT = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
   function durTxt(ms) {
@@ -667,10 +667,25 @@
       h += `<div class="btns"><button class="btn alt" data-tlcopy>Copy for spreadsheet</button><button class="btn alt" data-print="timeline">Print timeline</button></div>`;
       return h;
     }
+    const ROLES = ["Discovery", "Assessment", "First Aid", "CPR", "AED", "Breaths", "Narcan"];
+    function staff(d) {
+      let h = `<p class="muted" style="margin:0 0 8px">For the <b>Inmate Death – Involved Employee Form</b>. List every employee involved and check what each did. Email the form to <b>ccsbdeathrevteam@lasd.org</b>.</p>`;
+      if (!d) return h + `<p class="muted">Start an incident to list involved staff.</p>`;
+      h += (d.staff || []).map((p, i) => `<div class="call"><div class="formgrid">
+        <label>Title<input data-st="${i}" data-k="title" value="${esc(p.title || "")}" placeholder="Deputy, RN, Sgt…"></label>
+        <label>Last<input data-st="${i}" data-k="last" value="${esc(p.last || "")}"></label>
+        <label>First<input data-st="${i}" data-k="first" value="${esc(p.first || "")}"></label>
+        <label>Middle<input data-st="${i}" data-k="mid" value="${esc(p.mid || "")}"></label>
+        <label>Employee #<input data-st="${i}" data-k="emp" value="${esc(p.emp || "")}"></label></div>
+        <div class="stroles">${ROLES.map((r) => `<label class="chipc"><input type="checkbox" data-str="${i}" value="${r}" ${(p.roles || []).includes(r) ? "checked" : ""}> ${r}</label>`).join("")}</div>
+        <div class="btns" style="margin-top:4px"><button class="mini" data-strm="${i}">Remove</button></div></div>`).join("");
+      h += `<div class="btns"><button class="btn" data-stadd>+ Add employee</button>${(d.staff || []).length ? `<button class="btn alt" data-print="staff">Print form</button><button class="btn alt" data-stcopy>Copy list</button>` : ""}</div>`;
+      return h;
+    }
     function book(d) {
       let total = 0, n = 0, k = 0;
       let body = DEATH.book.map((g) => `<h4 class="sub4">${esc(g.g)}</h4><ul class="chk">${g.items.map((it) => { const [t, b] = it.split("|"); const i = k++; total++; const on = d && d.book.includes(i); if (on) n++; return `<li><label><input type="checkbox" data-book="${i}" ${on ? "checked" : ""} ${d ? "" : "disabled"}><span>${esc(t)}${b ? ' <span class="tag">Bulletin 2021-11</span>' : ""}</span></label></li>`; }).join("")}</ul>`).join("");
-      return `<div class="prompt"><b>Make ${DEATH.copies} full copies of each section</b> for the Inmate Death Book. ${d ? `<b>${n} of ${total}</b> items gathered.` : ""}</div>${body}`;
+      return `<div class="prompt"><b>Make 3 packets</b> (Homicide Bureau, CCSB, Facility Operations) per CCSB; others at the Homicide detective’s discretion. Facility practice: <b>${DEATH.copies} full copies</b> of each section. ${d ? `<b>${n} of ${total}</b> items gathered.` : ""}</div>${body}`;
     }
     function printTab(d) {
       if (!d) return `<p class="muted">Start an incident to print the cover page, tab dividers, and medical records request.</p>`;
@@ -693,6 +708,7 @@
       if (tab === "calls") h += calls(d);
       if (tab === "hom") h += hom(d);
       if (tab === "f431") h += f431(d);
+      if (tab === "staff") h += staff(d);
       if (tab === "book") h += book(d);
       if (tab === "print") h += printTab(d);
       if (tab === "next") h += `<h4 class="sub4" style="margin-top:0">What Happens Next</h4><p class="muted" style="margin:0 0 8px">For awareness. These are handled by Homicide, CCSB, and the unit commander.</p>${list(DEATH.next)}`;
@@ -724,6 +740,9 @@
       if (b.dataset.tlq) { const q = b.dataset.tlq; up((d) => { const t = localDT(new Date()); if (q === "man") { d.tl.forEach((r) => (r.anchor = false)); d.tl.push({ id: "t" + Date.now(), t, d: "Man down reported.", anchor: true }); } else d.tl.push({ id: "t" + Date.now(), t, d: "Title XV check conducted.", t15: true }); }); draw(); toast("Added. Edit the description if needed."); return; }
       if (b.dataset.tlrm) { if (!armed(b, "Remove?")) return; up((d) => (d.tl = d.tl.filter((r) => r.id !== b.dataset.tlrm))); draw(); return; }
       if (b.dataset.tlcopy != null) { const d = dGet(); copy(["Time\tResponse Time After Notification\tDescription", ...tlRows(d).map(({ r, resp }) => `${hhmm(r.t)}\t${resp}\t${r.d}`)].join("\n")); return; }
+      if (b.dataset.stadd != null) { up((d) => { d.staff = d.staff || []; d.staff.push({ roles: [] }); }); draw(); const ins = $$(".call input[data-k=title]", el); if (ins.length) ins[ins.length - 1].focus(); return; }
+      if (b.dataset.strm) { if (!armed(b, "Remove?")) return; up((d) => d.staff.splice(+b.dataset.strm, 1)); draw(); return; }
+      if (b.dataset.stcopy != null) { const d = dGet(); copy(["Title\tLast\tFirst\tMiddle\tEmployee #\t" + ROLES.join("\t"), ...(d.staff || []).map((p) => [p.title, p.last, p.first, p.mid, p.emp, ...ROLES.map((r) => ((p.roles || []).includes(r) ? "X" : ""))].map((x) => x || "").join("\t"))].join("\n")); return; }
       if (b.dataset.print) { printDeath(b.dataset.print); return; }
       if (b.dataset.dclose != null) { if (!armed(b, "Tap again: clears this incident from the device")) return; store.del("death"); tab = "steps"; store.set("deathTab", tab); draw(); return; }
     });
@@ -735,12 +754,14 @@
       if (t.dataset.hom) up((d) => (d.hom[t.dataset.hom] = t.value));
       if (t.dataset.f431 && t.tagName !== "SELECT" && t.type === "text" || t.tagName === "TEXTAREA" && t.dataset.f431) up((d) => (d.f[t.dataset.f431] = t.value));
       if (t.dataset.mr) up((d) => (d.mr[t.dataset.mr] = t.value));
+      if (t.dataset.st) up((d) => { d.staff[+t.dataset.st][t.dataset.k] = t.value; });
     });
     el.addEventListener("change", (e) => {
       const t = e.target;
       if (t.dataset.f431) { up((d) => (d.f[t.dataset.f431] = t.value)); if (["tod", "arrived"].includes(t.dataset.f431)) draw(); }
       if (t.dataset.book != null) up((d) => { const i = +t.dataset.book; d.book = t.checked ? [...new Set([...d.book, i])] : d.book.filter((x) => x !== i); });
       if (t.dataset.mrc) up((d) => (d.mr[t.dataset.mrc] = t.checked));
+      if (t.dataset.str) up((d) => { const p = d.staff[+t.dataset.str]; p.roles = (p.roles || []).filter((r) => r !== t.value); if (t.checked) p.roles.push(t.value); });
       if (t.dataset.book != null) { const p = $(".prompt b:last-of-type", el); draw(); }
     });
     draw();
@@ -763,6 +784,11 @@
     }
     if (kind === "timeline") {
       h = `<div class="lp"><h2 style="margin:0 0 4px">Timeline of Events</h2><p style="margin:0 0 10px">${esc(name)}${bk ? " #" + esc(bk) : ""}${d.f.urn ? " &middot; URN " + esc(d.f.urn) : ""}</p><table class="ptl"><thead><tr><th>Time</th><th>Response Time After Notification</th><th>Description</th></tr></thead><tbody>${tlRowsP(d).map(({ r, resp }) => `<tr><td>${hhmm(r.t)}</td><td>${esc(resp)}</td><td>${esc(r.d)}</td></tr>`).join("")}</tbody></table></div>`;
+    }
+    if (kind === "staff") {
+      const R = ["Discovery", "Assessment", "First Aid", "CPR", "AED", "Breaths", "Narcan"];
+      const rows = (d.staff || []).concat(Array.from({ length: Math.max(0, 10 - (d.staff || []).length) }, () => ({})));
+      h = `<div class="lp"><h2 style="margin:0 0 2px">Inmate Death &ndash; Involved Employee Form</h2><p style="margin:0 0 10px">Please submit the completed form to ccsbdeathrevteam@lasd.org &middot; ${esc(name)}${bk ? " #" + esc(bk) : ""}${d.f.urn ? " &middot; URN " + esc(d.f.urn) : ""}</p>${rows.map((p) => `<table class="ptl" style="margin-bottom:6pt"><tr><th>Title</th><th>Last</th><th>First</th><th>Middle</th><th>Employee #</th></tr><tr><td>${esc(p.title || "")}&nbsp;</td><td>${esc(p.last || "")}</td><td>${esc(p.first || "")}</td><td>${esc(p.mid || "")}</td><td>${esc(p.emp || "")}</td></tr><tr><td colspan="5">${R.map((r) => `${box((p.roles || []).includes(r))} ${r}`).join("&nbsp;&nbsp; ")}</td></tr></table>`).join("")}</div>`;
     }
     if (kind === "info431") {
       h = `<div class="lp"><h2 style="margin:0 0 8px">SH-J-431 Information (reference)</h2><table class="ptl">${DEATH.f431.filter((x) => !x.sec).map((x) => `<tr><td style="width:34%"><b>${esc(x.l)}</b></td><td>${esc(x.calc ? daysIn(d) : (x.t === "date" ? usd(d.f[x.id]) : x.t === "datetime-local" ? (d.f[x.id] ? fmtDT(new Date(d.f[x.id])) : "") : (d.f[x.id] || "")))}</td></tr>`).join("")}</table><h3>Telephone notifications</h3><table class="ptl"><tr><th>Made by</th><th>Notification</th><th>Person contacted</th><th>Time</th></tr>${DEATH.calls.map((c) => { const r = d.calls[c.id] || {}; return `<tr><td>${esc(r.by || "")}</td><td>${esc(c.label)}</td><td>${esc(r.who || "")}</td><td>${r.t ? hhmm(localDT(new Date(r.t))) : ""}</td></tr>`; }).join("")}</table><h3>Written documentation</h3><table class="ptl"><tr><th>Sent by</th><th>Document</th><th>Email group</th><th>Time</th></tr>${DEATH.written.map((w) => { const r = d.written[w.id] || {}; return `<tr><td>${esc(r.by || "")}</td><td>${esc(w.label)}</td><td>${esc(w.email)}</td><td>${r.t ? hhmm(localDT(new Date(r.t))) : ""}</td></tr>`; }).join("")}</table></div>`;
